@@ -1,0 +1,317 @@
+******************************************DAA**************************************
+***************************************Practical No.1******************************
+def fibonacci_iterative(n):
+    print("printing fibo sequence using iteration")
+    a = 0
+    print(a, end=" ")
+    b = 1
+    print(b, end=" ")
+    for i in range(1, n - 1):
+        c = a + b
+        a = b
+        b = c
+        print(c, end=" ")
+    print()  # new line
+def fibonacci_recursion(a, b, i, n):
+    if i > n:
+        print()
+        return
+    c = a + b
+    print(c, end=" ")
+    a = b
+    b = c
+    fibonacci_recursion(a, b, i + 1, n)
+def main():
+    n = int(input("Enter the number of terms: "))
+    fibonacci_iterative(n)
+    print("printing fibo sequence using recursion")
+    print(0, end=" ")
+    print(1, end=" ")
+    fibonacci_recursion(0, 1, 1, n - 2)  # same count adjustment
+if __name__ == "__main__":
+    main()
+********************************Practical No.2************************************************
+# Huffman Coding in Python
+string = 'BCAADDDCCACACAC'
+
+# Creating tree nodes
+class NodeTree(object):
+    def __init__(self, left=None, right=None):
+        self.left = left
+        self.right = right
+
+    def children(self):
+        return (self.left, self.right)
+
+    def nodes(self):
+        return (self.left, self.right)
+
+    def __str__(self):
+        return '%s_%s' % (self.left, self.right)
+
+
+# Main function implementing Huffman coding
+def huffman_code_tree(node, left=True, binString=''):
+    if type(node) is str:
+        return {node: binString}
+    (l, r) = node.children()
+    d = dict()
+    d.update(huffman_code_tree(l, True, binString + '0'))
+    d.update(huffman_code_tree(r, False, binString + '1'))
+    return d
+
+
+# Calculating frequency
+freq = {}
+for c in string:
+    if c in freq:
+        freq[c] += 1
+    else:
+        freq[c] = 1
+
+# Sorting frequency dictionary
+freq = sorted(freq.items(), key=lambda x: x[1], reverse=True)
+
+nodes = freq
+
+while len(nodes) > 1:
+    (key1, c1) = nodes[-1]
+    (key2, c2) = nodes[-2]
+    nodes = nodes[:-2]
+    node = NodeTree(key1, key2)
+    nodes.append((node, c1 + c2))
+    nodes = sorted(nodes, key=lambda x: x[1], reverse=True)
+
+# Generating Huffman codes
+huffmanCode = huffman_code_tree(nodes[0][0])
+
+# Printing results
+print(' Char | Huffman code ')
+print('----------------------')
+for (char, frequency) in freq:
+    print(' %-4r |%12s' % (char, huffmanCode[char]))
+*****************************Practical N0.3***************************************************
+# Fractional Knapsack Problem in Python
+
+class Item:
+    def __init__(self, value, weight):
+        self.value = value
+        self.weight = weight
+
+def fractional_knapsack(items, capacity):
+    # Calculate value-to-weight ratio
+    items.sort(key=lambda x: x.value / x.weight, reverse=True)
+
+    total_value = 0.0  # Maximum value we can carry
+    for item in items:
+        if item.weight <= capacity:
+            capacity -= item.weight
+            total_value += item.value
+        else:
+            # Take fraction of remaining capacity
+            fraction = capacity / item.weight
+            total_value += item.value * fraction
+            break
+
+    return total_value
+
+# Example usage
+if __name__ == "__main__":
+    n = int(input("Enter number of items: "))
+    items = []
+
+    for i in range(n):
+        value = float(input(f"Enter value of item {i+1}: "))
+        weight = float(input(f"Enter weight of item {i+1}: "))
+        items.append(Item(value, weight))
+
+    capacity = float(input("Enter capacity of knapsack: "))
+
+    max_value = fractional_knapsack(items, capacity)
+    print(f"Maximum value in Knapsack = {max_value:.2f}")
+*******************************************Practical No.4***************************************
+class NQueens:
+    def __init__(self, N=4):
+        self.N = N
+
+    def printSolution(self, board):
+        for i in range(self.N):
+            for j in range(self.N):
+                print(board[i][j], end=" ")
+            print()
+
+    def isSafe(self, board, row, col):
+        # Check this row on left side
+        for i in range(col):
+            if board[row][i] == 1:
+                return False
+
+        # Check upper diagonal on left side
+        i, j = row, col
+        while i >= 0 and j >= 0:
+            if board[i][j] == 1:
+                return False
+            i -= 1
+            j -= 1
+
+        # Check lower diagonal on left side
+        i, j = row, col
+        while i < self.N and j >= 0:
+            if board[i][j] == 1:
+                return False
+            i += 1
+            j -= 1
+
+        return True
+
+    def solveNQUtil(self, board, col):
+        if col >= self.N:
+            return True
+
+        for i in range(self.N):
+            if self.isSafe(board, i, col):
+                board[i][col] = 1
+                if self.solveNQUtil(board, col + 1):
+                    return True
+                board[i][col] = 0  # BACKTRACK
+
+        return False
+
+    def solveNQ(self):
+        board = [[0 for _ in range(self.N)] for _ in range(self.N)]
+        if not self.solveNQUtil(board, 0):
+            print("Solution does not exist")
+            return False
+        self.printSolution(board)
+        return True
+
+
+if __name__ == "__main__":
+    Queen = NQueens(4)
+    Queen.solveNQ()
+******************************************Practical No.5****************************************
+import random
+import time
+
+# Deterministic QuickSort
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+
+def quicksort_deterministic(arr, low, high):
+    if low < high:
+        pi = partition(arr, low, high)
+        quicksort_deterministic(arr, low, pi - 1)
+        quicksort_deterministic(arr, pi + 1, high)
+
+
+# Randomized QuickSort
+def randomized_partition(arr, low, high):
+    pivot_index = random.randint(low, high)
+    arr[pivot_index], arr[high] = arr[high], arr[pivot_index]
+    return partition(arr, low, high)
+
+
+def quicksort_randomized(arr, low, high):
+    if low < high:
+        pi = randomized_partition(arr, low, high)
+        quicksort_randomized(arr, low, pi - 1)
+        quicksort_randomized(arr, pi + 1, high)
+
+
+# Main
+if __name__ == "__main__":
+    arr = [10, 7, 8, 9, 1, 5]
+    print("Original Array:")
+    print(" ".join(map(str, arr)))
+
+    # Deterministic QuickSort
+    arr1 = arr.copy()
+    start = time.perf_counter_ns()
+    quicksort_deterministic(arr1, 0, len(arr1) - 1)
+    end = time.perf_counter_ns()
+    print("Sorted Array using Deterministic QuickSort:")
+    print(" ".join(map(str, arr1)))
+    print(f"Time taken by Deterministic QuickSort: {end - start} ns")
+
+    # Randomized QuickSort
+    arr2 = arr.copy()
+    start = time.perf_counter_ns()
+    quicksort_randomized(arr2, 0, len(arr2) - 1)
+    end = time.perf_counter_ns()
+    print("Sorted Array using Randomized QuickSort:")
+    print(" ".join(map(str, arr2)))
+    print(f"Time taken by Randomized QuickSort: {end - start} ns")
+**********************************BlockTechnology***********************************************
+**********************************Practical No.3************************************************
+//SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+//Created a smart contract that allows a user to deposit, withdraw and save ETH!!
+contract bank{
+ //we mapped the address of the caller balance in the contract
+ mapping(address => uint) public balances;
+// whatever the user deposit is added to msg.value of the sender address we mapped above
+ function deposit() public payable{
+ balances[msg.sender] += msg.value;
+ }
+
+//we create the fucntion of witdraw
+ function withdraw(uint _amount) public{
+ //we create a require arg to make sure the balance of the sender is >= _amount if not ERR
+ require(balances[msg.sender]>= _amount, "Not enough ether");
+ //if the amount is availabe we subtract it from the sender
+ balances[msg.sender] -= _amount*1000000000000000000;
+ //True bool is called to confirm the amount
+ (bool sent,) = msg.sender.call{value: _amount*1000000000000000000}("Sent");
+ require(sent, "failed to send ETH");
+
+ }
+ function getBal() public view returns(uint){
+ return address(this).balance/1000000000000000000;
+ }
+}
+**********************************************Practical N0.4**********************************
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract StudentData {
+ // Structure for Student
+ struct Student {
+ uint id;
+ string name;
+ uint age;
+ }
+ // Dynamic array to store students
+ Student[] public students;
+ // Event to log student addition
+ event StudentAdded(uint id, string name, uint age);
+ // Add new student
+ function addStudent(uint _id, string memory _name, uint _age) public {
+ students.push(Student(_id, _name, _age));
+ emit StudentAdded(_id, _name, _age);
+ }
+ // Get total students count
+ function getStudentCount() public view returns (uint) {
+ return students.length;
+ }
+ // Get student details by index
+ function getStudent(uint index) public view returns (uint, string memory, uint) {
+ require(index < students.length, "Invalid index");
+ Student memory s = students[index];
+ return (s.id, s.name, s.age);
+ }
+ // Fallback function: executed when non-existent function is called
+ fallback() external payable {
+ // Just accept Ether or unknown calls
+ }
+ // Receive function (to accept plain Ether transfers)
+ receive() external payable {}
+ // Get contract balance (to observe if Ether is sent accidentally)
+ function getContractBalance() public view returns (uint) {
+ return address(this).balance; } }
